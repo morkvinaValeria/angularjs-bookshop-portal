@@ -1,0 +1,163 @@
+<div class="book-details-view">
+    <!-- Back Button -->
+    <div class="row mb-4">
+            <div class="col-12">
+            <button class="btn btn-outline-secondary" ng-click="vm.goBack()">
+                <i class="fas fa-arrow-left"></i> {{'NAV.HOME' | translate}}
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div class="text-center" ng-if="vm.isLoading">
+        <div class="spinner-border text-primary" role="status">
+            <span class="sr-only">Loading...</span>
+        </div>
+    <p class="mt-2">{{'LOADING.BOOKS' | translate}}</p>
+    </div>
+
+    <!-- Error Message -->
+    <div class="alert alert-danger" ng-if="vm.errorMessage">
+        <i class="fas fa-exclamation-triangle"></i>
+        {{vm.errorMessage}}
+    </div>
+
+    <!-- Book Details -->
+    <div class="book-details" ng-if="vm.book && !vm.isLoading">
+        <div class="row">
+            <!-- Book Cover -->
+            <div class="col-md-4 mb-4">
+                <div class="book-cover-container">
+                    <img ng-src="{{vm.getThumbnail()}}" 
+                         alt="{{vm.book.volumeInfo.title}}"
+                         class="book-cover-large">
+                </div>
+            </div>
+
+            <!-- Book Information -->
+            <div class="col-md-8">
+                <div class="book-info-detailed">
+                    <h1 class="book-title-large">{{vm.book.volumeInfo.title}}</h1>
+                    
+                    <h3 class="book-subtitle" ng-if="vm.book.volumeInfo.subtitle">
+                        {{vm.book.volumeInfo.subtitle}}
+                    </h3>
+
+                    <div class="book-meta mb-3">
+                        <p class="book-authors">
+                            <strong>{{'BOOK.AUTHORS' | translate}}:</strong> {{vm.getAuthors()}}
+                        </p>
+                        
+                        <p class="book-published" ng-if="vm.book.volumeInfo.publishedDate">
+                            <strong>{{'BOOK.PUBLISHED' | translate}}:</strong> {{vm.getPublishedDate()}}
+                        </p>
+                        
+                        <p class="book-publisher" ng-if="vm.book.volumeInfo.publisher">
+                            <strong>{{'BOOK.PUBLISHER' | translate}}:</strong> {{vm.book.volumeInfo.publisher}}
+                        </p>
+                        
+                        <p class="book-pages" ng-if="vm.book.volumeInfo.pageCount">
+                            <strong>{{'BOOK.PAGES' | translate}}:</strong> {{vm.book.volumeInfo.pageCount}}
+                        </p>
+                        
+                        <p class="book-language" ng-if="vm.book.volumeInfo.language">
+                            <strong>{{'BOOK.LANGUAGE' | translate}}:</strong> {{vm.book.volumeInfo.language | uppercase}}
+                        </p>
+                        
+                        <p class="book-categories" ng-if="vm.book.volumeInfo.categories">
+                            <strong>{{'BOOK.CATEGORIES' | translate}}:</strong> {{vm.getCategories()}}
+                        </p>
+                        
+                        <div class="book-rating" ng-if="vm.book.volumeInfo.averageRating">
+                            <strong>Rating:</strong>
+                            <div class="d-inline-block ml-2">
+                                <star-rating rating="vm.book.volumeInfo.averageRating" max-stars="5" readonly="true"></star-rating>
+                                <span ng-if="vm.book.volumeInfo.ratingsCount" class="ml-2">
+                                    ({{vm.book.volumeInfo.ratingsCount}} reviews)
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="book-actions mb-4">
+                        <button class="btn btn-outline-danger mr-2" 
+                                ng-click="vm.toggleWishlist()">
+                            <i class="fas" ng-class="vm.isInWishlist() ? 'fa-heart' : 'fa-heart-o'"></i>
+                            <span ng-if="vm.isInWishlist()">{{'BOOK.REMOVE_FROM_WISHLIST' | translate}}</span>
+                            <span ng-if="!vm.isInWishlist()">{{'BOOK.ADD_TO_WISHLIST' | translate}}</span>
+                        </button>
+                        
+                        <button class="btn btn-primary mr-2" 
+                                ng-if="vm.book.volumeInfo.previewLink"
+                                ng-click="vm.openPreviewLink()">
+                            <i class="fas fa-eye"></i> Preview Book
+                        </button>
+                        
+                        <a class="btn btn-outline-primary mr-2" 
+                           ng-if="vm.book.volumeInfo.infoLink"
+                           ng-href="{{vm.book.volumeInfo.infoLink}}" 
+                           target="_blank">
+                            <i class="fas fa-info-circle"></i> More Info
+                        </a>
+                        
+                        <a class="btn btn-success" 
+                           ng-if="vm.book.saleInfo && vm.book.saleInfo.buyLink"
+                           ng-href="{{vm.book.saleInfo.buyLink}}" 
+                           target="_blank">
+                            <i class="fas fa-shopping-cart"></i> 
+                            Buy Book ({{vm.book | bookPrice}})
+                        </a>
+                    </div>
+
+                    <!-- ISBN Information -->
+                    <div class="isbn-info" ng-if="vm.book.volumeInfo.industryIdentifiers">
+                        <strong>ISBN:</strong>
+                        <span ng-repeat="isbn in vm.book.volumeInfo.industryIdentifiers">
+                            {{isbn.type}}: {{isbn.identifier}}
+                            <span ng-if="!$last">, </span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Book Description -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="book-description">
+                    <h4>Description</h4>
+                    <div class="description-content" ng-bind-html="vm.getDescription()">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Information -->
+        <div class="row mt-4" ng-if="vm.book.volumeInfo.dimensions || vm.book.volumeInfo.printType">
+            <div class="col-12">
+                <div class="additional-info">
+                    <h5>Additional Information</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p ng-if="vm.book.volumeInfo.printType">
+                                <strong>Print Type:</strong> {{vm.book.volumeInfo.printType}}
+                            </p>
+                            <p ng-if="vm.book.volumeInfo.contentVersion">
+                                <strong>Content Version:</strong> {{vm.book.volumeInfo.contentVersion}}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p ng-if="vm.book.volumeInfo.dimensions">
+                                <strong>Dimensions:</strong> 
+                                {{vm.book.volumeInfo.dimensions.height}} x 
+                                {{vm.book.volumeInfo.dimensions.width}} x 
+                                {{vm.book.volumeInfo.dimensions.thickness}}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

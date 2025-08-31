@@ -1,0 +1,53 @@
+<div class="wishlist-view">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-heart text-danger"></i> My Wishlist</h2>
+            <p class="text-muted">{{vm.wishlist.length}} book(s) in your wishlist</p>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="text-center" ng-if="vm.wishlist.length === 0">
+        <i class="fas fa-heart-broken fa-3x text-muted mb-3"></i>
+        <h4>Your wishlist is empty</h4>
+        <p class="text-muted">Start adding books to your wishlist by clicking the heart icon!</p>
+        <a href="#!/" class="btn btn-primary">Browse Books</a>
+    </div>
+
+    <!-- Wishlist Items -->
+    <div class="row" ng-if="vm.wishlist.length > 0">
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4" ng-repeat="item in vm.wishlist">
+            <div class="book-card" ng-click="vm.viewBookDetails(item.id)">
+                <img ng-src="{{item.thumbnail || 'https://via.placeholder.com/150x200?text=No+Image'}}" 
+                     alt="{{item.title}}"
+                     class="book-cover">
+                <div class="book-info">
+                    <h6 class="book-title">{{item.title | truncate:40}}</h6>
+                    <p class="book-author" ng-if="item.authors">
+                        {{item.authors[0] | capitalize}}
+                    </p>
+                    <p class="book-added text-muted">
+                        Added: {{item.addedDate | date:'shortDate'}}
+                    </p>
+                    <button class="btn btn-outline-danger btn-sm mt-2" 
+                            ng-click="vm.removeFromWishlist(item.id); $event.stopPropagation()">
+                        <i class="fas fa-heart"></i> Remove
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="row mt-4" ng-if="vm.wishlist.length > 0">
+        <div class="col-12 text-center">
+            <button class="btn btn-outline-danger" ng-click="vm.clearWishlist()">
+                <i class="fas fa-trash"></i> Clear All
+            </button>
+            <a href="#!/" class="btn btn-primary ml-2">
+                <i class="fas fa-search"></i> Continue Browsing
+            </a>
+        </div>
+    </div>
+</div>

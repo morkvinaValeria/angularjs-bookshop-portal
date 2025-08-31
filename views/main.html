@@ -1,0 +1,174 @@
+<div class="main-view">
+    <!-- Search Section -->
+    <div class="search-section">
+        <div class="row">
+            <div class="col-md-8 offset-md-2">
+                <form name="searchForm" ng-submit="vm.searchBooks(searchForm.$valid)" novalidate class="search-form">
+                    <h1 class="text-center mb-4">
+                        <i class="fas fa-book-open"></i>
+                        {{'HOME.TITLE' | translate}}
+                    </h1>
+                    <div class="input-group mb-3">
+                        <input type="text" 
+                               name="searchQuery"
+                               class="form-control form-control-lg" 
+                               placeholder="{{'HOME.SEARCH_PLACEHOLDER' | translate}}"
+                               ng-model="vm.searchQuery"
+                               ng-keypress="$event.which === 13 && vm.searchBooks(searchForm.$valid)"
+                               required
+                               minlength="2"
+                               maxlength="100"
+                               ng-class="{'is-invalid': searchForm.searchQuery.$invalid && searchForm.searchQuery.$touched}">
+                        <div class="input-group-append">
+                            <button class="btn btn-primary btn-lg" 
+                                    type="submit" 
+                                    ng-disabled="vm.isLoading || searchForm.$invalid">
+                                <i class="fas fa-search"></i>
+                                <span ng-if="!vm.isLoading">{{'HOME.SEARCH_BUTTON' | translate}}</span>
+                                <span ng-if="vm.isLoading">{{'HOME.SEARCHING' | translate}}</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Search Validation Messages -->
+                    <div class="text-center mb-3" ng-show="searchForm.searchQuery.$invalid && searchForm.searchQuery.$touched">
+                        <small class="text-danger">
+                            <span ng-show="searchForm.searchQuery.$error.required">{{'HOME.SEARCH_REQUIRED' | translate}}</span>
+                            <span ng-show="searchForm.searchQuery.$error.minlength">{{'HOME.SEARCH_MINLENGTH' | translate}}</span>
+                            <span ng-show="searchForm.searchQuery.$error.maxlength">{{'HOME.SEARCH_MAXLENGTH' | translate}}</span>
+                        </small>
+                    </div>
+                    <div class="text-center" ng-if="vm.searchQuery">
+                        <button class="btn btn-outline-secondary" ng-click="vm.clearSearch()">
+                            <i class="fas fa-times"></i> {{'HOME.CLEAR_SEARCH' | translate}}
+                        </button>
+                    </div>
+                </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Categories Section -->
+    <div class="categories-section" ng-if="!vm.hasSearched">
+        <div class="row">
+            <div class="col-12">
+                <h3 class="text-center mb-4">{{'HOME.BROWSE_BY_CATEGORY' | translate}}</h3>
+                <div class="text-center">
+                    <button class="btn btn-outline-primary category-btn" 
+                            ng-repeat="category in vm.categories" 
+                            ng-click="vm.searchByCategory(category)">
+                        {{category | translateCategory}}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Books Section -->
+    <div class="featured-section" ng-if="!vm.hasSearched && vm.featuredBooks.length > 0">
+        <div class="row">
+            <div class="col-12">
+                <h3 class="text-center mb-4">{{'HOME.FEATURED_BOOKS' | translate}}</h3>
+                <div class="row">
+                    <div class="col-md-3 col-sm-6 mb-4" ng-repeat="book in vm.featuredBooks">
+                        <div class="book-card" ng-click="vm.viewBookDetails(book)">
+                            <img ng-src="{{vm.getThumbnail(book)}}" 
+                                 alt="{{book.volumeInfo.title}}"
+                                 class="book-cover">
+                            <div class="book-info">
+                                <h6 class="book-title">{{book.volumeInfo.title | truncate:50}}</h6>
+                                <p class="book-author">{{book.volumeInfo.authors[0] | capitalize}}</p>
+                                <p class="book-price text-success">{{book | bookPrice}}</p>
+                                <button class="btn btn-outline-danger btn-sm mt-2 heart-btn" 
+                                        ng-click="vm.toggleWishlist(book); $event.stopPropagation()">
+                                    <i class="fas" ng-class="vm.isInWishlist(book.id) ? 'fa-heart text-danger' : 'fa-heart-o'"></i>
+                                    <span ng-if="!vm.isInWishlist(book.id)">{{'BOOK.ADD_TO_WISHLIST' | translate}}</span>
+                                    <span ng-if="vm.isInWishlist(book.id)">{{'BOOK.REMOVE_FROM_WISHLIST' | translate}}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    <div class="alert alert-danger" ng-if="vm.errorMessage">
+        <i class="fas fa-exclamation-triangle"></i>
+        {{vm.errorMessage}}
+    </div>
+
+    <!-- Loading Indicator -->
+    <div class="text-center" ng-if="vm.isLoading && !vm.books.length">
+        <div class="spinner-border text-primary" role="status">
+            <span class="sr-only">Loading...</span>
+        </div>
+        <p class="mt-2">Loading books...</p>
+    </div>
+
+    <!-- Search Results -->
+    <div class="search-results" ng-if="vm.hasSearched">
+        <div class="row" ng-if="vm.books.length > 0">
+            <div class="col-12">
+                <h4 class="mb-4">
+                    Search Results ({{vm.totalItems}} books found)
+                </h4>
+            </div>
+        </div>
+
+        <div class="row" ng-if="vm.books.length > 0">
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4" ng-repeat="book in vm.books">
+                <div class="book-card" ng-click="vm.viewBookDetails(book)">
+                    <img ng-src="{{vm.getThumbnail(book)}}" 
+                         alt="{{book.volumeInfo.title}}"
+                         class="book-cover">
+                    <div class="book-info">
+                        <h6 class="book-title">{{book.volumeInfo.title | truncate:40}}</h6>
+                        <p class="book-author" ng-if="book.volumeInfo.authors">
+                            {{book.volumeInfo.authors[0] | capitalize}}
+                        </p>
+                        <p class="book-published" ng-if="book.volumeInfo.publishedDate">
+                            Published: {{book.volumeInfo.publishedDate | date:'yyyy'}}
+                        </p>
+                        <p class="book-price text-success">
+                            {{book | bookPrice}}
+                        </p>
+                        <div class="book-rating" ng-if="book.volumeInfo.averageRating">
+                            <star-rating rating="book.volumeInfo.averageRating" max-stars="5" readonly="true"></star-rating>
+                        </div>
+                        <button class="btn btn-outline-danger btn-sm mt-2 heart-btn" 
+                                ng-click="vm.toggleWishlist(book); $event.stopPropagation()">
+                            <i class="fas" ng-class="vm.isInWishlist(book.id) ? 'fa-heart text-danger' : 'fa-heart-o'"></i>
+                            <span ng-if="!vm.isInWishlist(book.id)">Add to Wishlist</span>
+                            <span ng-if="vm.isInWishlist(book.id)">Remove</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Load More Button -->
+        <div class="text-center mt-4" ng-if="vm.books.length < vm.totalItems && vm.books.length > 0">
+            <button class="btn btn-outline-primary" 
+                    ng-click="vm.loadMore()" 
+                    ng-disabled="vm.isLoading">
+                <span ng-if="!vm.isLoading">
+                    <i class="fas fa-plus"></i> Load More Books
+                </span>
+                <span ng-if="vm.isLoading">
+                    <div class="spinner-border spinner-border-sm" role="status"></div>
+                    Loading...
+                </span>
+            </button>
+        </div>
+
+        <!-- No Results -->
+        <div class="no-results text-center" ng-if="vm.books.length === 0 && vm.hasSearched && !vm.isLoading">
+            <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+            <h4>No books found</h4>
+            <p class="text-muted">{{'NO_RESULTS.MESSAGE' | translate}}</p>
+        </div>
+    </div>
+</div>

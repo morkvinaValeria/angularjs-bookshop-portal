@@ -1,0 +1,144 @@
+<div class="container mt-4" ng-controller="ContactController as vm">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h2 class="text-center mb-4">
+                <i class="fas fa-envelope"></i> {{'CONTACT.TITLE' | translate}}
+            </h2>
+            
+            <form name="contactForm" ng-submit="vm.submitForm(contactForm.$valid)" novalidate class="card p-4">
+                <!-- Name Field -->
+                <div class="form-group">
+                    <label for="name">Full Name *</label>
+                    <input type="text" 
+                           id="name"
+                           name="name"
+                           ng-model="vm.contact.name"
+                           class="form-control"
+                           placeholder="Enter your full name"
+                           required
+                           minlength="2"
+                           maxlength="50"
+                           ng-class="{'is-invalid': contactForm.name.$invalid && contactForm.name.$touched}">
+                    
+                    <div class="invalid-feedback" ng-show="contactForm.name.$invalid && contactForm.name.$touched">
+                        <div ng-show="contactForm.name.$error.required">Name is required</div>
+                        <div ng-show="contactForm.name.$error.minlength">Name must be at least 2 characters</div>
+                        <div ng-show="contactForm.name.$error.maxlength">Name cannot exceed 50 characters</div>
+                    </div>
+                </div>
+
+                <!-- Email Field -->
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <input type="email" 
+                           id="email"
+                           name="email"
+                           ng-model="vm.contact.email"
+                           class="form-control"
+                           placeholder="Enter your email address"
+                           required
+                           ng-class="{'is-invalid': contactForm.email.$invalid && contactForm.email.$touched}">
+                    
+                    <div class="invalid-feedback" ng-show="contactForm.email.$invalid && contactForm.email.$touched">
+                        <div ng-show="contactForm.email.$error.required">Email is required</div>
+                        <div ng-show="contactForm.email.$error.email">Please enter a valid email address</div>
+                    </div>
+                </div>
+
+                <!-- Subject Field -->
+                <div class="form-group">
+                    <label for="subject">Subject *</label>
+                    <select id="subject"
+                            name="subject"
+                            ng-model="vm.contact.subject"
+                            class="form-control"
+                            required
+                            ng-class="{'is-invalid': contactForm.subject.$invalid && contactForm.subject.$touched}">
+                        <option value="">Select a subject</option>
+                        <option value="general">General Inquiry</option>
+                        <option value="support">Technical Support</option>
+                        <option value="books">Book Request</option>
+                        <option value="feedback">Feedback</option>
+                    </select>
+                    
+                    <div class="invalid-feedback" ng-show="contactForm.subject.$invalid && contactForm.subject.$touched">
+                        <div ng-show="contactForm.subject.$error.required">Please select a subject</div>
+                    </div>
+                </div>
+
+                <!-- Message Field -->
+                <div class="form-group">
+                    <label for="message">Message *</label>
+                    <textarea id="message"
+                              name="message"
+                              ng-model="vm.contact.message"
+                              class="form-control"
+                              rows="5"
+                              placeholder="Enter your message"
+                              required
+                              minlength="10"
+                              maxlength="500"
+                              ng-class="{'is-invalid': contactForm.message.$invalid && contactForm.message.$touched}"></textarea>
+                    
+                    <div class="invalid-feedback" ng-show="contactForm.message.$invalid && contactForm.message.$touched">
+                        <div ng-show="contactForm.message.$error.required">Message is required</div>
+                        <div ng-show="contactForm.message.$error.minlength">Message must be at least 10 characters</div>
+                        <div ng-show="contactForm.message.$error.maxlength">Message cannot exceed 500 characters</div>
+                    </div>
+                    <small class="form-text text-muted">
+                        {{vm.contact.message.length || 0}}/500 characters
+                    </small>
+                </div>
+
+                <!-- Terms Checkbox -->
+                <div class="form-group form-check">
+                    <input type="checkbox" 
+                           id="terms"
+                           name="terms"
+                           ng-model="vm.contact.agreeToTerms"
+                           class="form-check-input"
+                           required
+                           ng-class="{'is-invalid': contactForm.terms.$invalid && contactForm.terms.$touched}">
+                    <label class="form-check-label" for="terms">
+                        I agree to the <a href="#" target="_blank">Terms and Conditions</a> *
+                    </label>
+                    <div class="invalid-feedback" ng-show="contactForm.terms.$invalid && contactForm.terms.$touched">
+                        You must agree to the terms and conditions
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="form-group text-center">
+                    <button type="submit" 
+                            class="btn btn-primary btn-lg"
+                            ng-disabled="contactForm.$invalid || vm.isSubmitting">
+                        <i class="fas fa-paper-plane" ng-hide="vm.isSubmitting"></i>
+                        <i class="fas fa-spinner fa-spin" ng-show="vm.isSubmitting"></i>
+                        {{vm.isSubmitting ? 'Sending...' : 'Send Message'}}
+                    </button>
+                </div>
+
+                <!-- Form Summary -->
+                <div class="alert alert-info" ng-show="contactForm.$dirty">
+                    <h6>Form Status:</h6>
+                    <ul class="mb-0">
+                        <li>Form Valid: <span class="badge" ng-class="contactForm.$valid ? 'badge-success' : 'badge-danger'">
+                            {{contactForm.$valid ? 'Yes' : 'No'}}
+                        </span></li>
+                        <li>Form Dirty: <span class="badge" ng-class="contactForm.$dirty ? 'badge-warning' : 'badge-secondary'">
+                            {{contactForm.$dirty ? 'Yes' : 'No'}}
+                        </span></li>
+                        <li>Form Submitted: <span class="badge" ng-class="contactForm.$submitted ? 'badge-info' : 'badge-secondary'">
+                            {{contactForm.$submitted ? 'Yes' : 'No'}}
+                        </span></li>
+                    </ul>
+                </div>
+
+                <!-- Success Message -->
+                <div class="alert alert-success" ng-show="vm.showSuccess">
+                    <i class="fas fa-check-circle"></i> Thank you! Your message has been sent successfully.
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
